@@ -1,0 +1,27 @@
+name: mctest
+description: Installs mctest, the Minecraft plugin tester, checked against a pinned sha256, and activates your license.
+author: nsider4
+branding:
+  icon: check-square
+  color: green
+inputs:
+  version:
+    description: The mctest version to install, like 0.6.0.
+    required: true
+  sha256:
+    description: The sha256 of that version's download (its .sha256 file on nsider4/mctest-releases).
+    required: true
+  license:
+    description: Your license key, from the MCTEST_LICENSE secret. Leave it out in jobs that don't start servers.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install mctest
+      shell: bash
+      env:
+        MCTEST_VERSION_IN: ${{ inputs.version }}
+        MCTEST_SHA256_IN: ${{ inputs.sha256 }}
+        MCTEST_LICENSE_IN: ${{ inputs.license }}
+      run: '"$GITHUB_ACTION_PATH/get-mctest.sh"'
