@@ -34,7 +34,14 @@ done
 if [ -n "$java" ]; then echo "MCTEST_JAVA=$java" >> "${GITHUB_ENV:?}"; fi
 echo "mctest $v installed"
 
-# the key goes to mctest on stdin, so it's in no command line; GitHub hides secrets in the log
+# the key goes to mctest on stdin, so it's in no command line; GitHub hides secrets in the log. The log can be
+# public, so only errors are shown, never the license's name.
 if [ -n "$key" ]; then
-  printf '%s\n' "$key" | MCTEST_JAVA="${java:-${MCTEST_JAVA:-}}" "$dir/mctest/mctest" license activate
+  rc=0
+  out=$(printf '%s\n' "$key" | MCTEST_JAVA="${java:-${MCTEST_JAVA:-}}" "$dir/mctest/mctest" license activate 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf '%s\n' "$out" | grep -v '^License:' >&2 || true
+    exit "$rc"
+  fi
+  echo "License activated for this repository."
 fi
